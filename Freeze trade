@@ -1,0 +1,95 @@
+loadstring([[
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Remote setup
+local remoteFolder = ReplicatedStorage:FindFirstChild("RemoteEvents") or Instance.new("Folder", ReplicatedStorage)
+remoteFolder.Name = "RemoteEvents"
+
+local RequestFreezeTrade = remoteFolder:FindFirstChild("RequestFreezeTrade") or Instance.new("RemoteEvent", remoteFolder)
+RequestFreezeTrade.Name = "RequestFreezeTrade"
+
+--------------------------------------------------------------------
+-- GUI
+--------------------------------------------------------------------
+local screenGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+screenGui.Name = "FreezeTradeGui"
+screenGui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", screenGui)
+frame.Size = UDim2.new(0,300,0,150)
+frame.Position = UDim2.new(0.35,0,0.3,0)
+frame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+frame.Active = true
+frame.Draggable = true
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0,12)
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0,30)
+title.BackgroundTransparency = 1
+title.Text = "Freeze Trade Panel"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.TextColor3 = Color3.fromRGB(255,255,255)
+
+local box = Instance.new("TextBox", frame)
+box.Size = UDim2.new(0.8,0,0,30)
+box.Position = UDim2.new(0.1,0,0.3,0)
+box.PlaceholderText = "Enter player name..."
+box.Font = Enum.Font.Gotham
+box.TextSize = 16
+box.TextColor3 = Color3.fromRGB(255,255,255)
+box.BackgroundColor3 = Color3.fromRGB(60,60,60)
+Instance.new("UICorner", box).CornerRadius = UDim.new(0,8)
+
+local freezeBtn = Instance.new("TextButton", frame)
+freezeBtn.Size = UDim2.new(0.4,0,0,30)
+freezeBtn.Position = UDim2.new(0.05,0,0.65,0)
+freezeBtn.Text = "🔒 Freeze"
+freezeBtn.Font = Enum.Font.GothamBold
+freezeBtn.TextSize = 16
+freezeBtn.TextColor3 = Color3.fromRGB(255,255,255)
+freezeBtn.BackgroundColor3 = Color3.fromRGB(0,170,255)
+Instance.new("UICorner", freezeBtn).CornerRadius = UDim.new(0,8)
+
+local unfreezeBtn = Instance.new("TextButton", frame)
+unfreezeBtn.Size = UDim2.new(0.4,0,0,30)
+unfreezeBtn.Position = UDim2.new(0.55,0,0.65,0)
+unfreezeBtn.Text = "✅ Unfreeze"
+unfreezeBtn.Font = Enum.Font.GothamBold
+unfreezeBtn.TextSize = 16
+unfreezeBtn.TextColor3 = Color3.fromRGB(255,255,255)
+unfreezeBtn.BackgroundColor3 = Color3.fromRGB(0,200,100)
+Instance.new("UICorner", unfreezeBtn).CornerRadius = UDim.new(0,8)
+
+--------------------------------------------------------------------
+-- Button Functions
+--------------------------------------------------------------------
+local function getTargetUserId(name)
+    for _,plr in pairs(Players:GetPlayers()) do
+        if string.lower(plr.Name) == string.lower(name) then
+            return plr.UserId
+        end
+    end
+    return nil
+end
+
+freezeBtn.MouseButton1Click:Connect(function()
+    local targetId = getTargetUserId(box.Text)
+    if targetId then
+        RequestFreezeTrade:FireServer({action="freeze", targetUserId=targetId})
+    else
+        warn("Player not found")
+    end
+end)
+
+unfreezeBtn.MouseButton1Click:Connect(function()
+    local targetId = getTargetUserId(box.Text)
+    if targetId then
+        RequestFreezeTrade:FireServer({action="unfreeze", targetUserId=targetId})
+    else
+        warn("Player not found")
+    end
+end)
+]])()
